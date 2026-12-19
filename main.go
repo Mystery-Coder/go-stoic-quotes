@@ -193,6 +193,24 @@ func newRouter(store *dailyQuoteStore) *gin.Engine {
 	})
 	r.Static("/static", "./demo")
 
+	r.GET("/stoic-quote", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-cache")
+		record, err := store.dailyQuote()
+		if err != nil {
+			c.JSON(http.StatusServiceUnavailable, gin.H{"error": "daily quote unavailable"})
+			return
+		}
+		c.JSON(http.StatusOK, struct {
+			QuoteData
+			Date  string     `json:"date"`
+			Theme namedTheme `json:"theme"`
+		}{
+			QuoteData: record.Data,
+			Date:      record.Date,
+			Theme:     dailyTheme(record.Theme),
+		})
+	})
+
 	r.GET("/stoic-quote-svg", func(c *gin.Context) {
 		record, err := store.dailyQuote()
 		if err != nil {
@@ -202,8 +220,11 @@ func newRouter(store *dailyQuoteStore) *gin.Engine {
 		}
 		themeName := c.DefaultQuery("theme", "default")
 		cacheControl := "public, max-age=86400"
-		if record.Date != time.Now().UTC().Format(dateLayout) {
+		if themeName == "daily" || record.Date != time.Now().UTC().Format(dateLayout) {
 			cacheControl = "no-cache"
+		}
+		if themeName == "daily" {
+			themeName = record.Theme
 		}
 		c.Header("Cache-Control", cacheControl)
 		svg := renderQuoteSVG(record.Data.Author, record.Data.Quote, themeName)

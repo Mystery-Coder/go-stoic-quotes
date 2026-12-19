@@ -176,6 +176,29 @@ func getRandomTheme(exclude string) string {
 	return keys[rand.IntN(len(keys))]
 }
 
+type namedTheme struct {
+	Name string `json:"name"`
+	Theme
+}
+
+func dailyTheme(name string) namedTheme {
+	theme := Themes[name]
+	theme.Background = fullHexColor(theme.Background)
+	theme.Quote = fullHexColor(theme.Quote)
+	theme.Author = fullHexColor(theme.Author)
+	theme.Symbol = fullHexColor(theme.Symbol)
+	return namedTheme{Name: name, Theme: theme}
+}
+
+func fullHexColor(color string) string {
+	if len(color) == 3 {
+		color = strings.Repeat(color[0:1], 2) +
+			strings.Repeat(color[1:2], 2) +
+			strings.Repeat(color[2:3], 2)
+	}
+	return "#" + strings.ToUpper(color)
+}
+
 func makeThemeStyle(themeName string) string {
 
 	if themeName == "random" {
