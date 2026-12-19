@@ -166,24 +166,20 @@ var Themes = map[string]Theme{
 	},
 }
 
-func getRandomTheme() string {
-
+func getRandomTheme(exclude string) string {
 	var keys []string
-
 	for key := range Themes {
-		keys = append(keys, key)
+		if key != exclude {
+			keys = append(keys, key)
+		}
 	}
-
-	randIdx := rand.IntN(len(keys))
-
-	return keys[randIdx]
-
+	return keys[rand.IntN(len(keys))]
 }
 
 func makeThemeStyle(themeName string) string {
 
 	if themeName == "random" {
-		themeName = getRandomTheme()
+		themeName = getRandomTheme("")
 	}
 
 	return fmt.Sprintf(`
